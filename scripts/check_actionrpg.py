@@ -1,16 +1,19 @@
 """Whole missions for the champion of an ``actionrpg`` run, next to every baseline.
 
-    uv run python scripts/check_actionrpg.py RUN_DIR [--situations A B] [--n 12] [--react 0.27]
+    uv run python scripts/check_actionrpg.py RUN_DIR [--situations A B] [--n 10] [--react 0.27]
 
 The search tunes single rooms, each entered with full health. This plays the real thing: five
-rooms in a row, health carried over, one fall and it is lost. Seeds come from a held-out
-stream of their own, so neither the search nor its validation has seen them. Prints a
+rooms in a row, health carried over, a second fall (or, without a spare key, the first) loses. Seeds come from a held-out
+stream of their own, so neither the search nor its validation has seen them. A configuration
+file instead of RUN_DIR plays only the baselines, before there is a champion. Prints a
 Markdown table with the missions won, 95% Wilson intervals and what they cost.
 """
 
 import argparse
 import json
 from pathlib import Path
+
+import yaml
 
 from stratarena.examples.actionrpg import SPACE, ActionRpg, Mission
 from stratarena.seeding import Stream, derive_seed
@@ -31,21 +34,31 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("run", type=Path)
     parser.add_argument("--situations", nargs="+", default=list(SITUATIONS))
-    parser.add_argument("--n", type=int, default=12)
+    parser.add_argument("--n", type=int, default=10)
     parser.add_argument("--react", type=float, default=0.27)
-    parser.add_argument("--matches", help="another file of matches, for another build of the game")
+    parser.add_argument("--matches", default="results/actionrpg/missions.jsonl")
+    parser.add_argument("--processes", type=int, default=8)
     parser.add_argument("--only", nargs="+", help="strategies to play; default all")
     args = parser.parse_args()
 
-    data = json.loads((args.run / "run.json").read_text(encoding="utf-8"))
-    options = {**data["config"]["problem_options"], "mode": "mission", "react": args.react}
-    if args.matches:
-        options["matches"] = args.matches
+    if args.run.is_dir():
+        data = json.loads((args.run / "run.json").read_text(encoding="utf-8"))
+        config, numbers = data["config"], data["champion"]["params"]
+    else:
+        config, numbers = yaml.safe_load(args.run.read_text(encoding="utf-8")), None
+    options = {
+        **config["problem_options"],
+        "mode": "mission",
+        "react": args.react,
+        "matches": args.matches,
+        "processes": args.processes,
+    }
     rpg = ActionRpg(**options)
-    numbers = data["champion"]["params"]
-    team = [ParamStrategy.from_mapping("champion", SPACE, numbers), *rpg.baselines()]
+    team = rpg.baselines()
+    if numbers:
+        team.insert(0, ParamStrategy.from_mapping("champion", SPACE, numbers))
     team = [s for s in team if not args.only or s.id in args.only]
-    seed = data["config"]["seed"]
+    seed = config["seed"]
     missions = [m for s in args.situations for m in held_out(seed, s, args.n)]
     played = iter(rpg.play_all([(s, m) for s in team for m in missions]))
 
