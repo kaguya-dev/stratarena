@@ -13,6 +13,7 @@ problem_options:
   mode: pieces
   react: 0.27
   processes: 8
+  jobs_per_process: 2
 population: 14
 arena:
   instances_per_round: 5
@@ -20,7 +21,7 @@ arena:
   finalists: 3
   max_rounds: 6
   bootstrap_samples: 1000
-generations: 4
+generations: 3
 holdout_instances: 30
 tracking_instances: 5
 baselines_compete: true
