@@ -3,10 +3,11 @@
     uv run python scripts/check_actionrpg.py RUN_DIR [--situations A B] [--n 10] [--react 0.27]
 
 The search tunes single rooms, each entered with full health. This plays the real thing: five
-rooms in a row, health carried over, a second fall (or, without a spare key, the first) loses. Seeds come from a held-out
-stream of their own, so neither the search nor its validation has seen them. A configuration
-file instead of RUN_DIR plays only the baselines, before there is a champion. Prints a
-Markdown table with the missions won, 95% Wilson intervals and what they cost.
+rooms in a row with health carried over. The first fall costs the only spare key, the next one
+the mission (a new hero has no spare key). Seeds come from a held-out stream of their own, so
+neither the search nor its validation has seen them. A configuration file instead of RUN_DIR
+plays only the baselines, before there is a champion. Prints a Markdown table with the missions
+won, 95% Wilson intervals and what they cost.
 """
 
 import argparse
