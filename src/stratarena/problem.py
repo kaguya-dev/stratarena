@@ -1,6 +1,6 @@
 """The interface a problem implements to be explored by stratarena."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol, TypeVar, runtime_checkable
 
@@ -61,6 +61,22 @@ class GameProblem(Protocol[InstanceT]):
 
 
 AnyProblem = Problem[Any] | GameProblem[Any]
+
+
+@runtime_checkable
+class BatchProblem(Protocol):
+    """Optional: the problem scores many (strategy, seed) pairs in one go.
+
+    For simulators that are slow to start and run outside Python, such as a game engine:
+    the problem decides how the pairs are spread over processes. The evaluator then calls
+    this in its own process instead of using its pool.
+    """
+
+    def evaluate_batch(
+        self, strategies: Sequence[Strategy], seeds: Sequence[int]
+    ) -> dict[str, list[float]]:
+        """``{strategy_id: [score on seeds[0], score on seeds[1], ...]}``."""
+        ...
 
 
 @runtime_checkable

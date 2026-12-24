@@ -8,7 +8,7 @@ from functools import partial
 from types import TracebackType
 from typing import Any, Self
 
-from stratarena.problem import AnyProblem, GameProblem
+from stratarena.problem import AnyProblem, BatchProblem, GameProblem
 from stratarena.rating import PairStats
 from stratarena.strategy import Strategy
 
@@ -101,6 +101,8 @@ class Evaluator:
         seeds: Sequence[int],
         opponents: Sequence[Strategy] | None = None,
     ) -> Evaluation:
+        if isinstance(problem, BatchProblem):
+            return Evaluation(problem.evaluate_batch(strategies, seeds))
         task = partial(
             evaluate_on_instance,
             problem,
