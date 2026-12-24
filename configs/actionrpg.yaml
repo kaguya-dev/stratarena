@@ -1,13 +1,15 @@
 # Tunes the tactical controller of an action-RPG hero, see src/stratarena/examples/actionrpg.py.
 # Matches are read from results/actionrpg/matches.jsonl; new ones need the game (ACTIONRPG_COMMAND).
 #
-# Situations, from gentle to hard: B, C and D are ones a strong human player won (new hero on the
-# easiest level; level 6 on the fourth of five; level 11 on the hardest, well equipped).
-# E and F are the hardest level with ordinary equipment, to leave room above the first guess.
+# Situations: C and D are ones a strong human player won (level 6 on the fourth of five difficulties;
+# level 11 on the hardest, well equipped). E, G and H are the hardest difficulty with ordinary or no
+# equipment, where the hand-tuned numbers still lose. A, B and F were left out before the first
+# search because the hand-tuned numbers already win them almost unhurt; X, Y, Z and W (three worlds
+# the search never sees, and a harder D) are only for scripts/check_actionrpg.py.
 seed: 2026
 problem: actionrpg
 problem_options:
-  situations: [B, C, D, E, F]
+  situations: [C, D, E, G, H]
   mode: pieces
   react: 0.27
   processes: 6

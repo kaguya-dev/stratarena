@@ -17,6 +17,7 @@ from stratarena.seeding import Stream, derive_seed
 from stratarena.stats import wilson
 from stratarena.strategy import ParamStrategy
 
+SITUATIONS = "ABCDEGHXYZW"  # all but F; X, Y, Z and W never appear in a search
 MISSION_PATH = 7_000_000  # far from the indices the held-out validation of a run uses
 
 
@@ -29,7 +30,7 @@ def held_out(seed: int, situation: str, n: int) -> list[Mission]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("run", type=Path)
-    parser.add_argument("--situations", nargs="+", default=["A", "B", "C", "D", "X", "Y", "Z"])
+    parser.add_argument("--situations", nargs="+", default=list(SITUATIONS))
     parser.add_argument("--n", type=int, default=12)
     parser.add_argument("--react", type=float, default=0.27)
     parser.add_argument("--only", nargs="+", help="strategies to play; default all")
