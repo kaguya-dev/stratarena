@@ -13,8 +13,9 @@ command that plays them, and scores the answers:
 - the command (option ``command`` or the environment variable ``ACTIONRPG_COMMAND``) is
   called as ``<command> JOBS.json OUT.jsonl SLOT``, with a different ``SLOT`` for every
   process that runs at the same time;
-- a job is ``{"id", "who", "numbers", "situation", "seed", "mode", "delayed"}``. ``who`` is
-  ``"brain"`` for the parametric controller or the name of a fixed one;
+- a job is ``{"id", "who", "numbers", "situation", "seed", "mode", "react"}``. ``who`` is
+  ``"brain"`` for the parametric controller or the name of a fixed one; ``react`` is the
+  delay in seconds before it learns of a warning (0: none, and no errors of judgement);
 - one JSON line comes back per job: ``{"id", "rooms": [{"kind", "won", "done", "lost",
   "time"}, ...]}``: whether the room was won, the share of its enemies (or of the boss's
   health) that was beaten, the health lost as a share of the maximum, and the seconds.
@@ -42,6 +43,7 @@ SPACE: ParamSpace = (
     ParamSpec("shy", 0.0, 4.0),
     ParamSpec("margin", 0.0, 0.9),
     ParamSpec("lead", 0.05, 0.4),
+    ParamSpec("safe", 0.12, 0.32),
     ParamSpec("wait", 0.0, 1.0),
     ParamSpec("roll", 0.0, 0.5),
     ParamSpec("pull", 0.02, 0.3),
@@ -71,6 +73,7 @@ HAND_TUNED: Mapping[str, float] = {
     "shy": 0.0,
     "margin": 0.35,
     "lead": 0.16,
+    "safe": 0.24,
     "wait": 0.25,
     "roll": 0.12,
     "pull": 0.10,
@@ -137,10 +140,10 @@ class ActionRpg:
         self,
         situations: Sequence[str] = ("A", "B", "C", "D"),
         mode: str = "pieces",
-        delayed: bool = True,
+        react: float = 0.27,
         matches: str = "results/actionrpg/matches.jsonl",
         command: str | None = None,
-        processes: int = 6,
+        processes: int = 2,
         jobs_per_process: int = 5,
         tries: int = 3,
     ) -> None:
@@ -151,7 +154,7 @@ class ActionRpg:
             raise ValueError(f"unknown mode {mode!r}")
         self.situations = tuple(situations)
         self.mode = mode
-        self.delayed = delayed
+        self.react = react
         self.matches = Path(matches)
         self.command = command
         self.processes = processes
@@ -206,7 +209,7 @@ class ActionRpg:
             "situation": mission.situation,
             "seed": mission.seed,
             "mode": self.mode,
-            "delayed": self.delayed,
+            "react": self.react,
         }
 
     def _load(self) -> dict[str, dict[str, Any]]:

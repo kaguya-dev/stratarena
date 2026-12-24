@@ -1,0 +1,29 @@
+# Tunes the tactical controller of an action-RPG hero, see src/stratarena/examples/actionrpg.py.
+# Matches are read from results/actionrpg/matches.jsonl; new ones need the game (ACTIONRPG_COMMAND).
+#
+# Situations, from gentle to hard: B, C and D are ones a strong human player won (new hero on the
+# easiest level; level 6 on the fourth of five; level 11 on the hardest, well equipped).
+# E and F are the hardest level with ordinary equipment, to leave room above the first guess.
+seed: 2026
+problem: actionrpg
+problem_options:
+  situations: [B, C, D, E, F]
+  mode: pieces
+  react: 0.27
+  processes: 6
+population: 14
+arena:
+  instances_per_round: 5
+  elimination_fraction: 0.4
+  finalists: 3
+  max_rounds: 6
+  bootstrap_samples: 1000
+generations: 5
+holdout_instances: 30
+tracking_instances: 10
+baselines_compete: true
+hybrid:
+  crossover_alpha: 0.3
+  mutation_rate: 0.3
+  mutation_scale: 0.1
+  immigrants: 2
