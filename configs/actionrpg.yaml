@@ -4,8 +4,8 @@
 # Situations: C and D are ones a strong human player won (level 6 on the fourth of five difficulties;
 # level 11 on the hardest, well equipped). E, G and H are the hardest difficulty with ordinary or no
 # equipment, where the hand-tuned numbers still lose. A, B and F were left out before the first
-# search because the hand-tuned numbers already win them almost unhurt; X, Y, Z and W (three worlds
-# the search never sees, and a harder D) are only for scripts/check_actionrpg.py.
+# search because the hand-tuned numbers already win them almost unhurt; X, Y, W and L (four worlds
+# the search never sees) and Z (a harder D) are only for scripts/check_actionrpg.py.
 seed: 2026
 problem: actionrpg
 problem_options:
@@ -20,9 +20,9 @@ arena:
   finalists: 3
   max_rounds: 6
   bootstrap_samples: 1000
-generations: 5
-holdout_instances: 40
-tracking_instances: 10
+generations: 4
+holdout_instances: 30
+tracking_instances: 5
 baselines_compete: true
 hybrid:
   crossover_alpha: 0.3

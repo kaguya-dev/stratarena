@@ -17,7 +17,7 @@ from stratarena.seeding import Stream, derive_seed
 from stratarena.stats import wilson
 from stratarena.strategy import ParamStrategy
 
-SITUATIONS = "ABCDEGHXYZW"  # all but F; X, Y, Z and W never appear in a search
+SITUATIONS = "ABCDEGHXYZWL"  # all but F; X, Y, Z, W and L never appear in a search
 MISSION_PATH = 7_000_000  # far from the indices the held-out validation of a run uses
 
 
@@ -33,11 +33,14 @@ def main() -> None:
     parser.add_argument("--situations", nargs="+", default=list(SITUATIONS))
     parser.add_argument("--n", type=int, default=12)
     parser.add_argument("--react", type=float, default=0.27)
+    parser.add_argument("--matches", help="another file of matches, for another build of the game")
     parser.add_argument("--only", nargs="+", help="strategies to play; default all")
     args = parser.parse_args()
 
     data = json.loads((args.run / "run.json").read_text(encoding="utf-8"))
     options = {**data["config"]["problem_options"], "mode": "mission", "react": args.react}
+    if args.matches:
+        options["matches"] = args.matches
     rpg = ActionRpg(**options)
     numbers = data["champion"]["params"]
     team = [ParamStrategy.from_mapping("champion", SPACE, numbers), *rpg.baselines()]
