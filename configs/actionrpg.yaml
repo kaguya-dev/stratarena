@@ -12,7 +12,7 @@ problem_options:
   situations: [C, D, E, G, H]
   mode: pieces
   react: 0.27
-  processes: 6
+  processes: 8
 population: 14
 arena:
   instances_per_round: 5
@@ -21,7 +21,7 @@ arena:
   max_rounds: 6
   bootstrap_samples: 1000
 generations: 5
-holdout_instances: 30
+holdout_instances: 40
 tracking_instances: 10
 baselines_compete: true
 hybrid:
