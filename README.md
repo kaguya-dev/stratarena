@@ -222,6 +222,31 @@ finalists and 4 simple baseline bots.
 |---|---|
 | ![Grid Bots](docs/images/gridbots-seed42.png) | ![Grid Bots with sparring](docs/images/gridbots-sparring-seed42.png) |
 
+### Action-RPG (a real game as the simulator)
+
+[`actionrpg`](src/stratarena/examples/actionrpg.py) tunes the 27 numbers of a controller that
+fights for the hero of a headless action-RPG (link to be decided). It sees only what is on the
+screen, 0.2 to 0.35 s late. The search scores single rooms; the final test plays **120 whole
+held-out missions** in 12 situations, 4 of them in worlds the search never saw.
+
+| Strategy | Missions won | 95% CI | Lives lost per mission |
+|---|---|---|---|
+| Champion + memory (one part added by hand) | **111/120** | 86% to 96% | 0.73 |
+| Champion of the search | 104/120 | 79% to 92% | 0.97 |
+| Same controller, hand-tuned | 108/120 | 83% to 94% | 1.17 |
+| Scripted expert | 10/120 | 5% to 15% | 1.85 |
+| Simple "attack, step back" moves | 9/120 | 4% to 14% | 2.94 |
+
+- The **controller** makes the difference, not the search. The champion loses less health than the
+  hand-tuned numbers (−0.19 ± 0.12 lives per mission) but does **not** win more missions, and its
+  held-out score is not significantly better (Δ −0.025 [−0.057, +0.010]).
+- The search was still useful as a **diagnosis**: every variant lost to the same few bosses, which
+  pointed to something no number could fix. The memory was written for that.
+- One class of hero and one search seed. The matches are versioned in
+  [`results/actionrpg/`](results/actionrpg), so everything replays without the game.
+
+![Action-RPG](docs/images/actionrpg-seed2026.png)
+
 ## LLM agents
 
 Enable them in the configuration (see
@@ -349,6 +374,9 @@ ficam em cache para reproduzir a execução.
   0,894 do melhor baseline) e também superou o best-fit decreasing em perfis que nunca viu.
 - **Grid Bots:** com sparring, a média da campeã sobe de 0,543 para 0,599 em 4 seeds, sem
   vitória significativa sobre o melhor baseline.
+- **Action-RPG:** o controlador ajustado vence 104 de 120 missões inéditas, contra 10 do melhor
+  bot roteirizado, mas os números ajustados à mão já venciam 108: a busca reduziu o dano sofrido,
+  não aumentou as vitórias. Uma parte escrita à mão depois de ver as derrotas levou a 111.
 - **Limitações:** o sandbox não é barreira de segurança; resultados de jogo são ruidosos;
   amostragem do LLM só é reproduzível pelo cache; estratégias com limite de tempo dependem da
   carga da CPU; triplets é um benchmark clássico e o código vencedor usa métodos conhecidos.
