@@ -113,3 +113,14 @@ def test_a_search_runs_and_reports(rpg: ActionRpg, tmp_path: Path, game: str) ->
     assert isinstance(result.champion, ParamStrategy)
     assert result.champion["margin"] > HAND_TUNED["margin"]
     assert (write_run(result, tmp_path / "run") / "report.md").is_file()
+
+
+def test_fixed_numbers_reach_the_game_and_get_matches_of_their_own(
+    tmp_path: Path, game: str
+) -> None:
+    file = tmp_path / "m.jsonl"
+    for fixed in (None, {"stream": 3.0}):
+        rpg = ActionRpg(matches=str(file), command=game, fixed=fixed)
+        rpg.evaluate(hero("a"), rpg.generate_instance(1))
+    jobs = [json.loads(line)["job"] for line in file.read_text().splitlines()]
+    assert [job["numbers"].get("stream") for job in jobs] == [None, 3.0]

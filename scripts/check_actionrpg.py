@@ -39,6 +39,11 @@ def main() -> None:
     parser.add_argument("--react", type=float, default=0.27)
     parser.add_argument("--matches", default="results/actionrpg/missions.jsonl")
     parser.add_argument("--processes", type=int, default=8)
+    parser.add_argument(
+        "--stream",
+        type=float,
+        help="add the champion with this part of the controller, which was not searched",
+    )
     parser.add_argument("--only", nargs="+", help="strategies to play; default all")
     args = parser.parse_args()
 
@@ -58,10 +63,17 @@ def main() -> None:
     team = rpg.baselines()
     if numbers:
         team.insert(0, ParamStrategy.from_mapping("champion", SPACE, numbers))
+    players = {s.id: rpg for s in team}
+    if numbers and args.stream:
+        learner = ParamStrategy.from_mapping("champion+memory", SPACE, numbers)
+        team.insert(0, learner)
+        players[learner.id] = ActionRpg(**options, fixed={"stream": args.stream})
     team = [s for s in team if not args.only or s.id in args.only]
     seed = config["seed"]
     missions = [m for s in args.situations for m in held_out(seed, s, args.n)]
-    played = iter(rpg.play_all([(s, m) for s in team for m in missions]))
+    played = iter(
+        rooms for s in team for rooms in players[s.id].play_all([(s, m) for m in missions])
+    )
 
     print(f"| Strategy | {' | '.join(args.situations)} | All | 95% CI | Lives lost | Seconds |")
     print("|---" * (len(args.situations) + 5) + "|")

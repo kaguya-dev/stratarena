@@ -146,8 +146,13 @@ class ActionRpg:
         processes: int = 2,
         jobs_per_process: int = 5,
         tries: int = 3,
+        fixed: Mapping[str, float] | None = None,
     ) -> None:
-        """``mode``: ``pieces`` (each room and the boss with full health) or ``mission``."""
+        """``mode``: ``pieces`` (each room and the boss with full health) or ``mission``.
+
+        ``fixed``: numbers every parametric controller gets on top of its own, for parts of
+        the controller that are not searched.
+        """
         if not situations:
             raise ValueError("need at least one situation")
         if mode not in ("pieces", "mission"):
@@ -160,6 +165,7 @@ class ActionRpg:
         self.processes = processes
         self.jobs_per_process = jobs_per_process
         self.tries = tries
+        self.fixed = dict(fixed or {})
         self._known: dict[str, dict[str, Any]] | None = None
 
     # --- What the search needs --------------------------------------------------------
@@ -203,7 +209,7 @@ class ActionRpg:
         who = FIXED.get(strategy.id, "brain")
         return {
             "who": who,
-            "numbers": {k: round(v, 5) for k, v in strategy.as_dict().items()}
+            "numbers": {k: round(v, 5) for k, v in strategy.as_dict().items()} | self.fixed
             if who == "brain"
             else {},
             "situation": mission.situation,
