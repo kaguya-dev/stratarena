@@ -10,6 +10,7 @@ A run directory contains:
 
 import json
 import platform
+import textwrap
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -367,7 +368,8 @@ def plot_evolution(data: dict[str, Any], out: Path) -> None:
     ax.set_xlabel("generation")
     what = "points vs baselines" if data["mode"] == "game" else "mean score"
     ax.set_ylabel(f"{what} ({n} tracking instances)")
-    ax.set_title(f"{problem_label(data['config'])}, seed {data['config']['seed']}", fontsize=10)
+    title = f"{problem_label(data['config'])}, seed {data['config']['seed']}"
+    ax.set_title(textwrap.fill(title, 90), fontsize=10)
     ax.set_xticks(gens)
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8, loc="lower right")
