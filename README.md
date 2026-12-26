@@ -225,7 +225,7 @@ finalists and 4 simple baseline bots.
 ### Action-RPG (a real game as the simulator)
 
 [`actionrpg`](src/stratarena/examples/actionrpg.py) tunes the 27 numbers of a controller that
-fights for the hero of a headless action-RPG (link to be decided). It sees only what is on the
+fights for the hero of a headless version of [Pocket Realms](https://github.com/kaguya-dev/pocket-realms), an action-RPG. It sees only what is on the
 screen, 0.2 to 0.35 s late. The search scores single rooms; the final test plays **120 whole
 held-out missions** in 12 situations, 4 of them in worlds the search never saw.
 
